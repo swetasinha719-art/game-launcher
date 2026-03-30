@@ -1,0 +1,13 @@
+-- Users Table
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE,
+    password TEXT,
+    role TEXT
+);
+
+-- Sample Data (hashed passwords with SHA256)
+INSERT INTO users (username,password,role) VALUES 
+('owner','<sha256_of_ownerpass>','owner'),
+('paiduser','<sha256_of_paid123>','paid'),
+('freeuser','<sha256_of_free123>','free');

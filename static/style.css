@@ -1,0 +1,103 @@
+body {
+    background: #000;
+    color: #0ff;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+}
+
+/* Title Glow */
+h1 {
+    text-align: center;
+    text-shadow: 0 0 20px #0ff, 0 0 40px #0ff, 0 0 60px #0ff;
+    margin-top: 20px;
+}
+
+/* Buttons */
+button {
+    padding: 10px 20px;
+    margin: 5px;
+    background: #0ff;
+    color: #000;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px #0ff;
+}
+
+/* Games Grid */
+#games {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 20px;
+}
+
+.game-card {
+    width: 200px;
+    margin: 10px;
+    border: 1px solid #0ff;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #0ff;
+    transition: 0.3s;
+    background: #111;
+    overflow: hidden;
+}
+
+.game-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px #0ff;
+}
+
+/* Game Image */
+.game-card img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+}
+
+/* Game Title */
+.game-card h3 {
+    margin: 10px 0;
+    font-size: 16px;
+    color: #0ff;
+}
+
+/* Popup */
+.game-popup {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 9999;
+}
+
+.popup-content {
+    background: #111;
+    margin: 5% auto;
+    padding: 20px;
+    width: 80%;
+    max-width: 900px;
+    border-radius: 10px;
+    color: #0ff;
+    box-shadow: 0 0 20px #0ff;
+}
+
+.close {
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: #fff;
+}

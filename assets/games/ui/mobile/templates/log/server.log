@@ -1,0 +1,14 @@
+import logging
+
+# Create and configure logger
+logging.basicConfig(
+    filename="server.log",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
+
+# Example usage
+logging.info("Server started")
+logging.info("User 'testuser' logged in")
+logging.warning("Free user tried to access paid content")
+logging.error("Failed to launch game.exe")

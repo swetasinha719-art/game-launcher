@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Login</title>
+<style>
+body {background:#000; color:#0ff; font-family:Arial; text-align:center;}
+input {padding:10px; margin:5px; width:200px;}
+button {padding:10px; margin:5px; cursor:pointer;}
+</style>
+</head>
+<body>
+<h1>Launcher Login</h1>
+<input type="text" id="username" placeholder="Username"><br>
+<input type="password" id="password" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+
+<script>
+function login(){
+    let username = document.getElementById("username").value;
+    let password = document.getElementById("password").value;
+
+    fetch("/login", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({username,password})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        if(data.success){
+            localStorage.setItem("role", data.role);
+            window.location.href="index.html";
+        } else {
+            alert("Login failed!");
+        }
+    });
+}
+</script>
+</body>
+</html>

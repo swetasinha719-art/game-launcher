@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Panel - Game Launcher</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>🔐 Admin Panel</h1>
+
+<!-- Maintenance Toggle -->
+<div>
+    <label>Maintenance Mode:</label>
+    <button onclick="toggleMaintenance()">Toggle</button>
+</div>
+
+<!-- User Stats -->
+<div id="stats-panel">
+    <h2>User Stats</h2>
+    <div id="stats"></div>
+</div>
+
+<!-- Chat Control -->
+<div id="chat-panel">
+    <h2>Live Chat</h2>
+    <textarea id="chat-log" readonly style="width:100%;height:150px;"></textarea>
+    <input id="chat-input" placeholder="Send message..." />
+    <button onclick="sendAdminChat()">Send</button>
+</div>
+
+<script src="script.js"></script>
+<script>
+function toggleMaintenance() {
+    fetch('/admin/maintenance', {method: 'POST'})
+    .then(res => res.json())
+    .then(data => alert(data.status));
+}
+
+function loadStats() {
+    fetch('/admin/stats')
+    .then(res => res.json())
+    .then(data => {
+        let html = "";
+        data.forEach(u => {
+            html += `<p>${u.username} - Rank: ${u.rank} - Games Played: ${u.games_played}</p>`;
+        });
+        document.getElementById("stats").innerHTML = html;
+    });
+}
+loadStats();
+
+function sendAdminChat() {
+    const msg = document.getElementById("chat-input").value;
+    fetch('/chat/admin', {
+        method:'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({msg})
+    });
+    document.getElementById("chat-input").value = "";
+}
+</script>
+</body>
+</html>

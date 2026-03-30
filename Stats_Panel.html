@@ -1,0 +1,16 @@
+<div id="stats">
+    Total Games: <span id="totalGames"></span> |
+    Users Online: <span id="onlineUsers"></span> |
+    Uptime: <span id="uptime"></span>h
+</div>
+<script>
+function updateStats(){
+    fetch('/stats').then(r=>r.json()).then(d=>{
+        document.getElementById('totalGames').innerText=d.total_games
+        document.getElementById('onlineUsers').innerText=d.online_users
+        document.getElementById('uptime').innerText=d.uptime_hours
+    })
+}
+setInterval(updateStats,5000)
+updateStats()
+</script>

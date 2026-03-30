@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Game Launcher</title>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+
+<h1>🎮 Neon Launcher</h1>
+
+<button onclick="logout()">Logout</button>
+<button onclick="toggleMaintenance()">Maintenance Mode</button>
+
+<div id="games"></div>
+
+<div id="gamePopup" class="game-popup">
+    <div class="popup-content">
+        <span onclick="closeGame()" class="close">&times;</span>
+        <iframe id="gameFrame" width="100%" height="500"></iframe>
+    </div>
+</div>
+
+<script src="static/script.js"></script>
+<script>
+let role = localStorage.getItem("role") || "free";
+fetchGames();
+
+function fetchGames(){
+    fetch(`/games?role=${role}`)
+    .then(res=>res.json())
+    .then(data=>{
+        let html="";
+        data.forEach(g=>{
+            html+=`<div class="game-card">
+                    <img src="${g.img}" width="100%">
+                    <h3>${g.name}</h3>
+                    <button onclick="openGame('${g.url}')">Play</button>
+                   </div>`;
+        });
+        document.getElementById("games").innerHTML = html;
+    });
+}
+
+function openGame(url){
+    document.getElementById("gamePopup").style.display="block";
+    document.getElementById("gameFrame").src=url;
+}
+function closeGame(){
+    document.getElementById("gamePopup").style.display="none";
+    document.getElementById("gameFrame").src="";
+}
+
+function logout(){
+    localStorage.removeItem("role");
+    window.location.href="login.html";
+}
+
+function toggleMaintenance(){
+    fetch("/maintenance", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({status:true})});
+}
+</script>
+
+</body>
+</html>

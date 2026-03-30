@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Free Games</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>🎮 Free Games</h1>
+
+<input type="text" placeholder="Search Free Games..." id="search" onkeyup="searchGame()">
+
+<div id="games"></div>
+
+<script src="script.js"></script>
+<script>
+let allGames = [
+    {name:"Snake", path:"https://www.crazygames.com/embed/snake", img:"https://img.crazygames.com/snake.png"},
+    {name:"Subway Surfers", path:"https://www.crazygames.com/embed/subway-surfers", img:"https://img.poki.com/subway.png"},
+    {name:"Bubble Shooter", path:"https://www.crazygames.com/embed/bubble-shooter", img:"https://img.crazygames.com/bubble.png"},
+];
+
+function showGames(list){
+    let html = "";
+    list.forEach(g=>{
+        html += `<div class="game">
+                    <img src="${g.img}" width="100%">
+                    <h3>${g.name}</h3>
+                    <button onclick="play('${g.path}')">Play</button>
+                 </div>`;
+    });
+    document.getElementById("games").innerHTML = html;
+}
+
+function play(url){
+    window.open(url,"_blank");
+}
+
+function searchGame(){
+    const q = document.getElementById("search").value.toLowerCase();
+    const filtered = allGames.filter(g => g.name.toLowerCase().includes(q));
+    showGames(filtered);
+}
+
+showGames(allGames);
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Paid Games</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>💰 Paid Games</h1>
+
+<input type="text" placeholder="Search Paid Games..." id="search" onkeyup="searchGame()">
+
+<div id="games"></div>
+
+<script src="script.js"></script>
+<script>
+// Paid games – local exe or PC games
+let allGames = [
+    {name:"Minecraft", path:"C:\\Program Files\\Minecraft\\Minecraft.exe", img:"https://via.placeholder.com/200"},
+    {name:"Fortnite", path:"C:\\Program Files\\Fortnite\\FortniteLauncher.exe", img:"https://via.placeholder.com/200"},
+];
+
+function showGames(list){
+    let html = "";
+    list.forEach(g=>{
+        html += `<div class="game">
+                    <img src="${g.img}" width="100%">
+                    <h3>${g.name}</h3>
+                    <button onclick="play('${g.path}')">Play</button>
+                 </div>`;
+    });
+    document.getElementById("games").innerHTML = html;
+}
+
+function play(path){
+    fetch('http://127.0.0.1:5000/launch',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({path})
+    });
+}
+
+function searchGame(){
+    const q = document.getElementById("search").value.toLowerCase();
+    const filtered = allGames.filter(g => g.name.toLowerCase().includes(q));
+    showGames(filtered);
+}
+
+showGames(allGames);
+</script>
+</body>
+</html>
