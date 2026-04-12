@@ -1,62 +1,644 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Admin Panel - Game Launcher</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 GameLauncher Pro - Admin Dashboard</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
-<h1>🔐 Admin Panel</h1>
+<body class="admin-page">
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="particle particle-1"></div>
+        <div class="particle particle-2"></div>
+        <div class="particle particle-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
 
-<!-- Maintenance Toggle -->
-<div>
-    <label>Maintenance Mode:</label>
-    <button onclick="toggleMaintenance()">Toggle</button>
-</div>
+    <!-- Header -->
+    <header class="admin-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <span class="logo-icon">🎮</span>
+                <h1>Admin Dashboard</h1>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="refreshData()">
+                    <span class="btn-icon">🔄</span>
+                    Refresh
+                </button>
+                <button class="btn-accent" onclick="logout()">
+                    <span class="btn-icon">🚪</span>
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
 
-<!-- User Stats -->
-<div id="stats-panel">
-    <h2>User Stats</h2>
-    <div id="stats"></div>
-</div>
+    <!-- Main Content -->
+    <main class="admin-main">
+        <!-- Quick Stats Cards -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                    <h3 id="totalUsers">--</h3>
+                    <p>Total Users</p>
+                    <span class="stat-change" id="usersChange">+0%</span>
+                </div>
+            </div>
 
-<!-- Chat Control -->
-<div id="chat-panel">
-    <h2>Live Chat</h2>
-    <textarea id="chat-log" readonly style="width:100%;height:150px;"></textarea>
-    <input id="chat-input" placeholder="Send message..." />
-    <button onclick="sendAdminChat()">Send</button>
-</div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-content">
+                    <h3 id="totalRevenue">--</h3>
+                    <p>Total Revenue</p>
+                    <span class="stat-change positive" id="revenueChange">+0%</span>
+                </div>
+            </div>
 
-<script src="script.js"></script>
-<script>
-function toggleMaintenance() {
-    fetch('/admin/maintenance', {method: 'POST'})
-    .then(res => res.json())
-    .then(data => alert(data.status));
-}
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-content">
+                    <h3 id="activeGames">--</h3>
+                    <p>Active Games</p>
+                    <span class="stat-change" id="gamesChange">+0%</span>
+                </div>
+            </div>
 
-function loadStats() {
-    fetch('/admin/stats')
-    .then(res => res.json())
-    .then(data => {
-        let html = "";
-        data.forEach(u => {
-            html += `<p>${u.username} - Rank: ${u.rank} - Games Played: ${u.games_played}</p>`;
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-content">
+                    <h3 id="onlineUsers">--</h3>
+                    <p>Online Now</p>
+                    <span class="stat-change positive" id="onlineChange">+0%</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>Revenue Analytics</h2>
+                    <div class="chart-controls">
+                        <select id="revenuePeriod" onchange="updateRevenueChart()">
+                            <option value="7d">Last 7 Days</option>
+                            <option value="30d">Last 30 Days</option>
+                            <option value="90d">Last 90 Days</option>
+                        </select>
+                    </div>
+                </div>
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>User Growth</h2>
+                    <div class="chart-controls">
+                        <select id="userPeriod" onchange="updateUserChart()">
+                            <option value="7d">Last 7 Days</option>
+                            <option value="30d">Last 30 Days</option>
+                            <option value="90d">Last 90 Days</option>
+                        </select>
+                    </div>
+                </div>
+                <canvas id="userChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Management Panels -->
+        <section class="management-grid">
+            <!-- User Management -->
+            <div class="management-panel">
+                <div class="panel-header">
+                    <h2>User Management</h2>
+                    <div class="panel-actions">
+                        <input type="text" id="userSearch" placeholder="Search users..." onkeyup="filterUsers()">
+                        <select id="userRoleFilter" onchange="filterUsers()">
+                            <option value="">All Roles</option>
+                            <option value="free">Free</option>
+                            <option value="paid">Paid</option>
+                            <option value="ultra">Ultra</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="table-container">
+                        <table id="usersTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Joined</th>
+                                    <th>Games Played</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Management -->
+            <div class="management-panel">
+                <div class="panel-header">
+                    <h2>Payment History</h2>
+                    <div class="panel-actions">
+                        <input type="text" id="paymentSearch" placeholder="Search payments..." onkeyup="filterPayments()">
+                        <select id="paymentStatusFilter" onchange="filterPayments()">
+                            <option value="">All Status</option>
+                            <option value="completed">Completed</option>
+                            <option value="pending">Pending</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="table-container">
+                        <table id="paymentsTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Transaction ID</th>
+                                    <th>User</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTableBody">
+                                <!-- Payments will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Controls -->
+        <section class="system-controls">
+            <div class="control-panel">
+                <h2>System Controls</h2>
+                <div class="control-grid">
+                    <div class="control-item">
+                        <div class="control-icon">🔧</div>
+                        <div class="control-content">
+                            <h3>Maintenance Mode</h3>
+                            <p>Put the system in maintenance mode</p>
+                            <button class="btn-warning" onclick="toggleMaintenance()">
+                                <span id="maintenanceStatus">Enable</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="control-item">
+                        <div class="control-icon">💾</div>
+                        <div class="control-content">
+                            <h3>Database Backup</h3>
+                            <p>Create a backup of the database</p>
+                            <button class="btn-primary" onclick="createBackup()">
+                                Backup Now
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="control-item">
+                        <div class="control-icon">📊</div>
+                        <div class="control-content">
+                            <h3>Analytics Export</h3>
+                            <p>Export analytics data to CSV</p>
+                            <button class="btn-secondary" onclick="exportAnalytics()">
+                                Export Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="control-item">
+                        <div class="control-icon">🔔</div>
+                        <div class="control-content">
+                            <h3>System Notifications</h3>
+                            <p>Send notification to all users</p>
+                            <button class="btn-accent" onclick="showNotificationModal()">
+                                Send Notice
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Chat Panel -->
+        <section class="chat-panel">
+            <div class="panel-header">
+                <h2>Live Chat Monitor</h2>
+                <div class="panel-actions">
+                    <span class="online-indicator">
+                        <span class="indicator-dot"></span>
+                        <span id="chatOnlineCount">0</span> online
+                    </span>
+                </div>
+            </div>
+            <div class="panel-content">
+                <div class="chat-container">
+                    <div id="chatMessages" class="chat-messages">
+                        <!-- Messages will be loaded here -->
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="adminChatInput" placeholder="Send admin message..." onkeypress="handleChatKeyPress(event)">
+                        <button onclick="sendAdminMessage()" class="btn-primary">Send</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <!-- User Edit Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit User</h3>
+                <button onclick="closeModal('userModal')" class="modal-close">✖</button>
+            </div>
+            <div class="modal-body">
+                <form id="userEditForm">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="editUsername" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="editEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>Role</label>
+                        <select id="editRole">
+                            <option value="free">Free</option>
+                            <option value="paid">Paid</option>
+                            <option value="ultra">Ultra</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" onclick="closeModal('userModal')" class="btn-secondary">Cancel</button>
+                        <button type="button" onclick="saveUserChanges()" class="btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div id="notificationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Send System Notification</h3>
+                <button onclick="closeModal('notificationModal')" class="modal-close">✖</button>
+            </div>
+            <div class="modal-body">
+                <form id="notificationForm">
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="notificationTitle" placeholder="Notification title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea id="notificationMessage" placeholder="Notification message" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="notificationType">
+                            <option value="info">Info</option>
+                            <option value="warning">Warning</option>
+                            <option value="success">Success</option>
+                            <option value="error">Error</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" onclick="closeModal('notificationModal')" class="btn-secondary">Cancel</button>
+                        <button type="button" onclick="sendSystemNotification()" class="btn-primary">Send Notification</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p>Loading admin data...</p>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Admin Dashboard Class
+        class AdminDashboard {
+            constructor() {
+                this.charts = {};
+                this.data = {};
+                this.init();
+            }
+
+            async init() {
+                this.showLoading();
+                await this.checkAuth();
+                await this.loadDashboardData();
+                this.setupCharts();
+                this.setupWebSocket();
+                this.hideLoading();
+            }
+
+            async checkAuth() {
+                const token = localStorage.getItem('access_token');
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/admin/verify', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Unauthorized');
+                    }
+                } catch (error) {
+                    window.location.href = 'login.html';
+                }
+            }
+
+            async loadDashboardData() {
+                try {
+                    const token = localStorage.getItem('access_token');
+                    const headers = { 'Authorization': `Bearer ${token}` };
+
+                    const [statsRes, usersRes, paymentsRes] = await Promise.all([
+                        fetch('/admin/stats', { headers }),
+                        fetch('/admin/users', { headers }),
+                        fetch('/admin/payments', { headers })
+                    ]);
+
+                    const [stats, users, payments] = await Promise.all([
+                        statsRes.json(),
+                        usersRes.json(),
+                        paymentsRes.json()
+                    ]);
+
+                    this.data = { stats, users, payments };
+                    this.updateStats();
+                    this.renderUsersTable();
+                    this.renderPaymentsTable();
+
+                } catch (error) {
+                    console.error('Error loading dashboard data:', error);
+                    this.showToast('Error loading dashboard data', 'error');
+                }
+            }
+
+            updateStats() {
+                const { stats } = this.data;
+                document.getElementById('totalUsers').textContent = stats.total_users || 0;
+                document.getElementById('totalRevenue').textContent = `₹${stats.total_revenue || 0}`;
+                document.getElementById('activeGames').textContent = stats.active_games || 0;
+                document.getElementById('onlineUsers').textContent = stats.online_users || 0;
+            }
+
+            renderUsersTable() {
+                const tbody = document.getElementById('usersTableBody');
+                tbody.innerHTML = '';
+
+                this.data.users.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${user.username}</td>
+                        <td>${user.email || 'N/A'}</td>
+                        <td><span class="role-badge role-${user.role}">${user.role}</span></td>
+                        <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                        <td>${user.games_played || 0}</td>
+                        <td>
+                            <button onclick="editUser('${user.username}')" class="btn-sm btn-primary">Edit</button>
+                            <button onclick="banUser('${user.username}')" class="btn-sm btn-danger">Ban</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            renderPaymentsTable() {
+                const tbody = document.getElementById('paymentsTableBody');
+                tbody.innerHTML = '';
+
+                this.data.payments.forEach(payment => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${payment.transaction_id}</td>
+                        <td>${payment.username}</td>
+                        <td>₹${payment.amount}</td>
+                        <td><span class="status-badge status-${payment.status}">${payment.status}</span></td>
+                        <td>${new Date(payment.created_at).toLocaleDateString()}</td>
+                        <td>
+                            <button onclick="viewPayment('${payment.transaction_id}')" class="btn-sm btn-secondary">View</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            setupCharts() {
+                // Revenue Chart
+                const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+                this.charts.revenue = new Chart(revenueCtx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'Revenue',
+                            data: [],
+                            borderColor: '#60a5fa',
+                            backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: value => '₹' + value
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // User Growth Chart
+                const userCtx = document.getElementById('userChart').getContext('2d');
+                this.charts.user = new Chart(userCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: [],
+                        datasets: [{
+                            label: 'New Users',
+                            data: [],
+                            backgroundColor: '#34d399',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: false }
+                        }
+                    }
+                });
+
+                this.updateCharts();
+            }
+
+            async updateCharts() {
+                try {
+                    const token = localStorage.getItem('access_token');
+                    const [revenueRes, userRes] = await Promise.all([
+                        fetch('/admin/analytics/revenue', { headers: { 'Authorization': `Bearer ${token}` } }),
+                        fetch('/admin/analytics/users', { headers: { 'Authorization': `Bearer ${token}` } })
+                    ]);
+
+                    const [revenueData, userData] = await Promise.all([
+                        revenueRes.json(),
+                        userRes.json()
+                    ]);
+
+                    // Update revenue chart
+                    this.charts.revenue.data.labels = revenueData.labels;
+                    this.charts.revenue.data.datasets[0].data = revenueData.values;
+                    this.charts.revenue.update();
+
+                    // Update user chart
+                    this.charts.user.data.labels = userData.labels;
+                    this.charts.user.data.datasets[0].data = userData.values;
+                    this.charts.user.update();
+
+                } catch (error) {
+                    console.error('Error updating charts:', error);
+                }
+            }
+
+            setupWebSocket() {
+                // WebSocket connection for real-time updates
+                const socket = io();
+                socket.on('admin_update', (data) => {
+                    if (data.type === 'user_online') {
+                        document.getElementById('onlineUsers').textContent = data.count;
+                    }
+                });
+            }
+
+            showLoading() {
+                document.getElementById('loadingOverlay').style.display = 'flex';
+            }
+
+            hideLoading() {
+                document.getElementById('loadingOverlay').style.display = 'none';
+            }
+
+            showToast(message, type = 'info') {
+                // Implement toast notification
+                console.log(`${type}: ${message}`);
+            }
+        }
+
+        // Global functions
+        const adminDashboard = new AdminDashboard();
+
+        function refreshData() {
+            adminDashboard.loadDashboardData();
+            adminDashboard.updateCharts();
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        function editUser(username) {
+            // Implement user editing
+            document.getElementById('userModal').style.display = 'block';
+        }
+
+        function banUser(username) {
+            if (confirm(`Are you sure you want to ban ${username}?`)) {
+                // Implement ban functionality
+            }
+        }
+
+        function viewPayment(transactionId) {
+            // Implement payment viewing
+        }
+
+        function toggleMaintenance() {
+            // Implement maintenance toggle
+        }
+
+        function createBackup() {
+            // Implement backup creation
+        }
+
+        function exportAnalytics() {
+            // Implement analytics export
+        }
+
+        function showNotificationModal() {
+            document.getElementById('notificationModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function sendSystemNotification() {
+            // Implement system notification
+        }
+
+        function filterUsers() {
+            // Implement user filtering
+        }
+
+        function filterPayments() {
+            // Implement payment filtering
+        }
+
+        function sendAdminMessage() {
+            const input = document.getElementById('adminChatInput');
+            const message = input.value.trim();
+            if (message) {
+                // Send admin message
+                input.value = '';
+            }
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendAdminMessage();
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            // Additional initialization if needed
         });
-        document.getElementById("stats").innerHTML = html;
-    });
-}
-loadStats();
-
-function sendAdminChat() {
-    const msg = document.getElementById("chat-input").value;
-    fetch('/chat/admin', {
-        method:'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({msg})
-    });
-    document.getElementById("chat-input").value = "";
-}
-</script>
+    </script>
 </body>
 </html>

@@ -1,47 +1,695 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Free Games</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 GameLauncher Pro - Free Games</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
 </head>
-<body>
-<h1>🎮 Free Games</h1>
+<body class="free-games-page">
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="particle particle-1"></div>
+        <div class="particle particle-2"></div>
+        <div class="particle particle-3"></div>
+        <div class="floating-shapes">
+            <div class="shape shape-1">🎯</div>
+            <div class="shape shape-2">🎲</div>
+            <div class="shape shape-3">🎪</div>
+        </div>
+    </div>
 
-<input type="text" placeholder="Search Free Games..." id="search" onkeyup="searchGame()">
+    <!-- Header -->
+    <header class="page-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <span class="logo-icon">🎮</span>
+                <h1>Free Games</h1>
+                <p>Enjoy unlimited access to our collection of free games</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="window.location.href='index.html'">
+                    <span class="btn-icon">🏠</span>
+                    Back to Home
+                </button>
+            </div>
+        </div>
+    </header>
 
-<div id="games"></div>
+    <!-- Upgrade Banner -->
+    <section class="upgrade-banner">
+        <div class="banner-content">
+            <div class="banner-text">
+                <h2>🚀 Unlock Premium Gaming</h2>
+                <p>Get access to 50+ premium PC games, exclusive tournaments, and priority support</p>
+                <div class="banner-features">
+                    <span class="feature">🎯 50+ Premium Games</span>
+                    <span class="feature">🏆 Exclusive Tournaments</span>
+                    <span class="feature">⚡ Priority Support</span>
+                    <span class="feature">💎 Ultra Tier Benefits</span>
+                </div>
+            </div>
+            <div class="banner-actions">
+                <button class="btn-primary large" onclick="upgradeToPaid()">
+                    <span class="btn-text">Upgrade Now - ₹299/month</span>
+                    <div class="btn-glow"></div>
+                </button>
+                <button class="btn-accent" onclick="upgradeToUltra()">
+                    <span class="btn-text">Go Ultra - ₹499/month</span>
+                </button>
+            </div>
+        </div>
+        <div class="banner-bg-pattern"></div>
+    </section>
 
-<script src="script.js"></script>
-<script>
-let allGames = [
-    {name:"Snake", path:"https://www.crazygames.com/embed/snake", img:"https://img.crazygames.com/snake.png"},
-    {name:"Subway Surfers", path:"https://www.crazygames.com/embed/subway-surfers", img:"https://img.poki.com/subway.png"},
-    {name:"Bubble Shooter", path:"https://www.crazygames.com/embed/bubble-shooter", img:"https://img.crazygames.com/bubble.png"},
-];
+    <!-- Search and Filters -->
+    <section class="search-section">
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <span class="search-icon">🔍</span>
+                <input
+                    type="text"
+                    id="gameSearch"
+                    placeholder="Search free games..."
+                    autocomplete="off"
+                >
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-category="all" onclick="filterByCategory('all')">All</button>
+                <button class="filter-btn" data-category="favorites" onclick="filterByCategory('favorites')">❤️ Favorites</button>
+                <button class="filter-btn" data-category="trending" onclick="filterByCategory('trending')">🔥 Trending</button>
+                <button class="filter-btn" data-category="arcade" onclick="filterByCategory('arcade')">Arcade</button>
+                <button class="filter-btn" data-category="puzzle" onclick="filterByCategory('puzzle')">Puzzle</button>
+                <button class="filter-btn" data-category="racing" onclick="filterByCategory('racing')">Racing</button>
+                <button class="filter-btn" data-category="action" onclick="filterByCategory('action')">Action</button>
+                <button class="filter-btn" data-category="strategy" onclick="filterByCategory('strategy')">Strategy</button>
+                <button class="filter-btn" data-category="kids" onclick="filterByCategory('kids')">Kids</button>
+            </div>
+        </div>
+    </section>
 
-function showGames(list){
-    let html = "";
-    list.forEach(g=>{
-        html += `<div class="game">
-                    <img src="${g.img}" width="100%">
-                    <h3>${g.name}</h3>
-                    <button onclick="play('${g.path}')">Play</button>
-                 </div>`;
-    });
-    document.getElementById("games").innerHTML = html;
-}
+    <!-- Trending Section -->
+    <section id="trendingSection" class="trending-section" style="display: none;">
+        <div class="trending-container">
+            <h2>🔥 Trending This Week</h2>
+            <div id="trendingContainer" class="trending-grid">
+                <!-- Trending games will be loaded here -->
+            </div>
+        </div>
+    </section>
 
-function play(url){
-    window.open(url,"_blank");
-}
+    <!-- Continue Playing Section -->
+    <section id="continuePlayingSection" class="continue-playing-section" style="display: none;">
+        <div class="continue-playing-container">
+            <h2>▶️ Continue Playing</h2>
+            <div id="recentlyPlayedContainer" class="recently-played-grid">
+                <!-- Recently played games will be loaded here -->
+            </div>
+        </div>
+    </section>
 
-function searchGame(){
-    const q = document.getElementById("search").value.toLowerCase();
-    const filtered = allGames.filter(g => g.name.toLowerCase().includes(q));
-    showGames(filtered);
-}
+    <!-- Games Grid -->
+    <main class="games-grid">
+        <div id="gamesContainer" class="games-container">
+            <!-- Games will be loaded here -->
+        </div>
 
-showGames(allGames);
-</script>
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-state">
+            <div class="loading-spinner"></div>
+            <p>Loading amazing games...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">🎮</div>
+            <h3>No games found</h3>
+            <p>Try adjusting your search or filters</p>
+            <button class="btn-secondary" onclick="clearFilters()">Clear Filters</button>
+        </div>
+    </main>
+
+    <!-- Game Modal -->
+    <div id="gameModal" class="modal">
+        <div class="modal-content game-modal-content">
+            <div class="modal-header">
+                <h3 id="modalGameTitle">Game Title</h3>
+                <button onclick="closeGameModal()" class="modal-close">✖</button>
+            </div>
+            <div class="modal-body">
+                <div class="game-preview">
+                    <img id="modalGameImage" src="" alt="Game Preview">
+                    <div class="game-info">
+                        <p id="modalGameDescription">Game description will appear here.</p>
+                        <div class="game-meta">
+                            <span class="meta-item">
+                                <span class="meta-icon">🎯</span>
+                                <span id="modalGameCategory">Category</span>
+                            </span>
+                            <span class="meta-item">
+                                <span class="meta-icon">⭐</span>
+                                <span id="modalGameRating">4.5</span>
+                            </span>
+                            <span class="meta-item">
+                                <span class="meta-icon">👥</span>
+                                <span id="modalGamePlayers">1-4 Players</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div id="gamePlayerContainer" class="game-player hidden">
+                    <iframe id="gameFrame" src="" title="Free Game Player" loading="lazy"></iframe>
+                </div>
+                <div class="game-actions">
+                    <button class="btn-primary large" onclick="playGame()">
+                        <span class="btn-text">🎮 Play Now</span>
+                    </button>
+                    <button class="btn-secondary" onclick="addToFavorites()">
+                        <span class="btn-text">❤️ Add to Favorites</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premium Game Lock Overlay -->
+    <div id="premiumOverlay" class="premium-overlay" style="display: none;">
+        <div class="premium-lock">
+            <div class="lock-icon">🔒</div>
+            <h3>Premium Game</h3>
+            <p>This game requires a premium subscription</p>
+            <div class="premium-options">
+                <button class="btn-primary" onclick="upgradeToPaid()">
+                    <span class="btn-text">Upgrade to Paid - ₹299/month</span>
+                </button>
+                <button class="btn-accent" onclick="upgradeToUltra()">
+                    <span class="btn-text">Go Ultra - ₹499/month</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="script.js"></script>
+    <script>
+        // Free Games Manager Class
+        class FreeGamesManager {
+            constructor() {
+                this.allGames = [];
+                this.filteredGames = [];
+                this.currentCategory = 'all';
+                this.searchQuery = '';
+                this.favorites = [];
+                this.recentlyPlayed = [];
+                this.playCounts = {};
+                this.currentGame = null;
+                this.init();
+            }
+
+            async init() {
+                this.showLoading();
+                await this.checkAuth();
+                this.loadFavoritesFromStorage();
+                this.loadRecentlyPlayedFromStorage();
+                this.loadPlayCountsFromStorage();
+                await this.loadGames();
+                this.setupEventListeners();
+                this.renderTrending();
+                this.renderContinuePlaying();
+                this.hideLoading();
+            }
+
+            async checkAuth() {
+                const token = localStorage.getItem('access_token');
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                // Check user role
+                const role = localStorage.getItem('role');
+                if (role !== 'free' && role !== 'paid' && role !== 'ultra' && role !== 'admin') {
+                    window.location.href = 'login.html';
+                }
+            }
+
+            async loadGames() {
+                try {
+                    const response = await fetch('/api/games/free', {
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                        }
+                    });
+
+                    if (response.ok) {
+                        this.allGames = await response.json();
+                    } else {
+                        // Fallback to static data
+                        this.allGames = [
+                            {
+                                id: 1,
+                                name: "Snake",
+                                description: "Classic iDev HTML5 arcade game with instant iframe play",
+                                category: "arcade",
+                                image: "https://img.crazygames.com/snake.png",
+                                url: "https://idevfreehtml5games.com/embed/snake",
+                                rating: 4.5,
+                                players: "1 Player",
+                                premium: false
+                            },
+                            {
+                                id: 2,
+                                name: "Tetris",
+                                description: "Legendary block-stacking puzzle game from iDev Free HTML5 Games",
+                                category: "puzzle",
+                                image: "https://img.crazygames.com/tetris.png",
+                                url: "https://idevfreehtml5games.com/embed/tetris",
+                                rating: 4.6,
+                                players: "1 Player",
+                                premium: false
+                            },
+                            {
+                                id: 3,
+                                name: "Pacman",
+                                description: "Retro maze chase classic optimized for iDev iframe play",
+                                category: "arcade",
+                                image: "https://img.crazygames.com/pacman.png",
+                                url: "https://idevfreehtml5games.com/embed/pac-man",
+                                rating: 4.4,
+                                players: "1 Player",
+                                premium: false
+                            },
+                            {
+                                id: 4,
+                                name: "Flappy Bird",
+                                description: "Simple, addictive flying challenge available in iframe",
+                                category: "arcade",
+                                image: "https://img.crazygames.com/flappy-bird.png",
+                                url: "https://idevfreehtml5games.com/embed/flappy-bird",
+                                rating: 4.3,
+                                players: "1 Player",
+                                premium: false
+                            },
+                            {
+                                id: 5,
+                                name: "Space Invaders",
+                                description: "Classic space shooter from iDev Free HTML5 Games",
+                                category: "action",
+                                image: "https://img.crazygames.com/space-invaders.png",
+                                url: "https://idevfreehtml5games.com/embed/space-invaders",
+                                rating: 4.4,
+                                players: "1 Player",
+                                premium: false
+                            },
+                            {
+                                id: 6,
+                                name: "2048",
+                                description: "Top iDev puzzle game for number merging and strategy",
+                                category: "puzzle",
+                                image: "https://img.crazygames.com/2048.png",
+                                url: "https://idevfreehtml5games.com/embed/2048",
+                                rating: 4.5,
+                                players: "1 Player",
+                                premium: false
+                            }
+                        ];
+                    }
+
+                    this.filteredGames = [...this.allGames];
+                    this.renderGames();
+                    this.hideLoading();
+
+                } catch (error) {
+                    console.error('Error loading games:', error);
+                    this.showToast('Error loading games', 'error');
+                    this.hideLoading();
+                }
+            }
+
+            renderGames() {
+                const container = document.getElementById('gamesContainer');
+                container.innerHTML = '';
+
+                if (this.filteredGames.length === 0) {
+                    document.getElementById('emptyState').style.display = 'block';
+                    return;
+                }
+
+                document.getElementById('emptyState').style.display = 'none';
+
+                this.filteredGames.forEach(game => {
+                    const gameCard = this.createGameCard(game);
+                    container.appendChild(gameCard);
+                });
+            }
+
+            createGameCard(game, showFavBtn = true) {
+                const displayCategory = game.category?.toLowerCase() === 'casual' ? 'Kids' : (game.category || '').charAt(0).toUpperCase() + (game.category || '').slice(1);
+                const isFavorite = this.favorites.some(fav => fav.id === game.id);
+                const card = document.createElement('div');
+                card.className = `game-card ${isFavorite ? 'is-favorite' : ''}`;
+                card.onclick = () => this.showGameModal(game);
+
+                card.innerHTML = `
+                    <div class="game-image">
+                        <img src="${game.image}" alt="${game.name}" loading="lazy">
+                        <div class="game-overlay">
+                            <button class="play-btn" onclick="event.stopPropagation(); playGame('${game.url}')">
+                                <span class="play-icon">▶</span>
+                                Play
+                            </button>
+                        </div>
+                        ${game.premium ? '<div class="premium-badge">PREMIUM</div>' : ''}
+                        ${showFavBtn ? `<button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite('${game.id}')" title="${isFavorite ? 'Remove from favorites' : 'Add to favorites'}">❤️</button>` : ''}
+                    </div>
+                    <div class="game-info">
+                        <h3 class="game-title">${game.name}</h3>
+                        <p class="game-description">${game.description}</p>
+                        <div class="game-meta">
+                            <span class="category">${displayCategory}</span>
+                            <div class="rating">
+                                <span class="stars">⭐</span>
+                                <span class="rating-value">${game.rating}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                return card;
+            }
+
+            showGameModal(game) {
+                const displayCategory = game.category === 'casual' ? 'Kids' : game.category.charAt(0).toUpperCase() + game.category.slice(1);
+                document.getElementById('modalGameTitle').textContent = game.name;
+                document.getElementById('modalGameImage').src = game.image;
+                document.getElementById('modalGameDescription').textContent = game.description;
+                document.getElementById('modalGameCategory').textContent = displayCategory;
+                document.getElementById('modalGameRating').textContent = game.rating;
+                document.getElementById('modalGamePlayers').textContent = game.players;
+
+                // Track play count when modal opens
+                this.incrementPlayCount(game.id);
+
+                // Store current game for play button
+                this.currentGame = game;
+                document.getElementById('gamePlayerContainer').classList.add('hidden');
+                const playerFrame = document.getElementById('gameFrame');
+                if (playerFrame) playerFrame.src = '';
+
+                document.getElementById('gameModal').style.display = 'block';
+            }
+
+            getTrendingGames() {
+                // Get top 8 most played games
+                return this.allGames
+                    .sort((a, b) => (this.playCounts[b.id] || 0) - (this.playCounts[a.id] || 0))
+                    .slice(0, 8);
+            }
+
+            renderTrending() {
+                const section = document.getElementById('trendingSection');
+                const container = document.getElementById('trendingContainer');
+
+                const trendingGames = this.getTrendingGames();
+                const hasTrendingData = trendingGames.some(game => (this.playCounts[game.id] || 0) > 0);
+
+                if (!hasTrendingData) {
+                    section.style.display = 'none';
+                    return;
+                }
+
+                section.style.display = 'block';
+                container.innerHTML = '';
+
+                trendingGames.forEach((game, index) => {
+                    const playCount = this.playCounts[game.id] || 0;
+                    if (playCount > 0) {
+                        const card = this.createGameCard(game, false);
+                        // Add play count badge
+                        const badge = document.createElement('div');
+                        badge.className = 'trending-badge';
+                        badge.innerHTML = `<span class="trending-rank">#${index + 1}</span><span class="play-count">${playCount} plays</span>`;
+                        const imageDiv = card.querySelector('.game-image');
+                        if (imageDiv) imageDiv.appendChild(badge);
+                        container.appendChild(card);
+                    }
+                });
+            }
+
+            filterGames() {
+                const searchQuery = document.getElementById('gameSearch').value.toLowerCase().trim();
+                this.searchQuery = searchQuery;
+
+                this.filteredGames = this.allGames.filter(game => {
+                    const matchesSearch = game.name.toLowerCase().includes(searchQuery) ||
+                                        game.description.toLowerCase().includes(searchQuery);
+                    
+                    if (this.currentCategory === 'favorites') {
+                        const isFavorite = this.favorites.some(fav => fav.id === game.id);
+                        return matchesSearch && isFavorite;
+                    }
+
+                    if (this.currentCategory === 'trending') {
+                        const trendingGames = this.getTrendingGames();
+                        const isTrending = trendingGames.some(g => g.id === game.id);
+                        return matchesSearch && isTrending;
+                    }
+                    
+                    const gameCategory = game.category.toLowerCase();
+                    const filterCategory = this.currentCategory === 'kids' ? 'casual' : this.currentCategory;
+                    const matchesCategory = this.currentCategory === 'all' ||
+                                          gameCategory === filterCategory;
+
+                    return matchesSearch && matchesCategory;
+                });
+
+                this.renderGames();
+            }
+
+            filterByCategory(category) {
+                this.currentCategory = category;
+
+                // Update active filter button
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                const activeBtn = document.querySelector(`.filter-btn[data-category="${category}"]`);
+                if (activeBtn) {
+                    activeBtn.classList.add('active');
+                }
+
+                this.filterGames();
+            }
+
+            setupEventListeners() {
+                // Search input
+                document.getElementById('gameSearch').addEventListener('input', () => {
+                    this.filterGames();
+                });
+            }
+
+            loadFavoritesFromStorage() {
+                const stored = localStorage.getItem('gameFavorites');
+                this.favorites = stored ? JSON.parse(stored) : [];
+            }
+
+            saveFavoritesToStorage() {
+                localStorage.setItem('gameFavorites', JSON.stringify(this.favorites));
+            }
+
+            loadRecentlyPlayedFromStorage() {
+                const stored = localStorage.getItem('gameRecentlyPlayed');
+                this.recentlyPlayed = stored ? JSON.parse(stored) : [];
+            }
+
+            saveRecentlyPlayedToStorage() {
+                localStorage.setItem('gameRecentlyPlayed', JSON.stringify(this.recentlyPlayed.slice(0, 5)));
+            }
+
+            loadPlayCountsFromStorage() {
+                const stored = localStorage.getItem('gamePlayCounts');
+                this.playCounts = stored ? JSON.parse(stored) : {};
+            }
+
+            savePlayCountsToStorage() {
+                localStorage.setItem('gamePlayCounts', JSON.stringify(this.playCounts));
+            }
+
+            incrementPlayCount(gameId) {
+                if (!this.playCounts[gameId]) {
+                    this.playCounts[gameId] = 0;
+                }
+                this.playCounts[gameId]++;
+                this.savePlayCountsToStorage();
+                this.renderTrending();
+            }
+
+            addToFavoritesHandler(gameId) {
+                const game = this.allGames.find(g => g.id === parseInt(gameId));
+                if (!game) return;
+
+                const index = this.favorites.findIndex(fav => fav.id === game.id);
+                if (index > -1) {
+                    this.favorites.splice(index, 1);
+                    this.showToast('Removed from favorites', 'info');
+                } else {
+                    this.favorites.push(game);
+                    this.showToast('Added to favorites! ❤️', 'success');
+                }
+
+                this.saveFavoritesToStorage();
+                this.renderGames();
+            }
+
+            addToRecentlyPlayed(game) {
+                // Remove if already exists
+                this.recentlyPlayed = this.recentlyPlayed.filter(g => g.id !== game.id);
+                // Add to beginning
+                this.recentlyPlayed.unshift(game);
+                // Keep only last 5
+                this.recentlyPlayed = this.recentlyPlayed.slice(0, 5);
+                this.saveRecentlyPlayedToStorage();
+                this.renderContinuePlaying();
+            }
+
+            renderContinuePlaying() {
+                const section = document.getElementById('continuePlayingSection');
+                const container = document.getElementById('recentlyPlayedContainer');
+
+                if (this.recentlyPlayed.length === 0) {
+                    section.style.display = 'none';
+                    return;
+                }
+
+                section.style.display = 'block';
+                container.innerHTML = '';
+
+                this.recentlyPlayed.forEach(game => {
+                    const card = this.createGameCard(game, false);
+                    container.appendChild(card);
+                });
+            }
+
+            showLoading() {
+                document.getElementById('loadingState').style.display = 'block';
+                document.getElementById('gamesContainer').style.display = 'none';
+                document.getElementById('emptyState').style.display = 'none';
+            }
+
+            hideLoading() {
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('gamesContainer').style.display = 'grid';
+            }
+
+            clearFilters() {
+                document.getElementById('gameSearch').value = '';
+                this.currentCategory = 'all';
+                document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+                const allBtn = document.querySelector('.filter-btn[data-category="all"]');
+                if (allBtn) allBtn.classList.add('active');
+                this.filterGames();
+            }
+
+            showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                toast.innerHTML = `
+                    <span class="toast-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+                    <span class="toast-message">${message}</span>
+                    <button class="toast-close" onclick="this.parentElement.remove()">✖</button>
+                `;
+
+                document.getElementById('toastContainer').appendChild(toast);
+
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.remove();
+                    }
+                }, 5000);
+            }
+        }
+
+        // Global functions
+        const freeGamesManager = new FreeGamesManager();
+
+        function filterGames() {
+            freeGamesManager.filterGames();
+        }
+
+        function filterByCategory(category) {
+            freeGamesManager.filterByCategory(category);
+        }
+
+        function toggleFavorite(gameId) {
+            freeGamesManager.addToFavoritesHandler(gameId);
+        }
+
+        function playGame(url) {
+            if (url) {
+                const game = freeGamesManager.allGames.find(g => g.url === url);
+                if (game) {
+                    freeGamesManager.currentGame = game;
+                    freeGamesManager.addToRecentlyPlayed(game);
+                }
+                document.getElementById('gameFrame').src = url;
+                document.getElementById('gamePlayerContainer').classList.remove('hidden');
+                document.getElementById('gameModal').style.display = 'block';
+            } else if (freeGamesManager.currentGame) {
+                document.getElementById('gameFrame').src = freeGamesManager.currentGame.url;
+                document.getElementById('gamePlayerContainer').classList.remove('hidden');
+                document.getElementById('gameModal').style.display = 'block';
+            }
+        }
+
+        function closeGameModal() {
+            document.getElementById('gameModal').style.display = 'none';
+            const player = document.getElementById('gameFrame');
+            const playerContainer = document.getElementById('gamePlayerContainer');
+            if (player) player.src = '';
+            if (playerContainer) playerContainer.classList.add('hidden');
+        }
+
+        function addToFavorites() {
+            if (freeGamesManager.currentGame) {
+                freeGamesManager.addToFavoritesHandler(freeGamesManager.currentGame.id);
+            }
+        }
+
+        function upgradeToPaid() {
+            // Redirect to payment page or show upgrade modal
+            window.location.href = 'index.html?tab=store&plan=paid';
+        }
+
+        function upgradeToUltra() {
+            // Redirect to payment page or show upgrade modal
+            window.location.href = 'index.html?tab=store&plan=ultra';
+        }
+
+        function clearFilters() {
+            document.getElementById('gameSearch').value = '';
+            freeGamesManager.currentCategory = 'all';
+            freeGamesManager.filterGames();
+
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            const allBtn = document.querySelector('.filter-btn[data-category="all"]');
+            if (allBtn) allBtn.classList.add('active');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('gameModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeGameModal();
+            }
+        });
+    </script>
 </body>
 </html>

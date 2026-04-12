@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Success - GameLauncherPro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark">
+    <div class="payment-success-container">
+        <div class="success-card">
+            <h1>🎉 Payment Successful</h1>
+            <p id="successMessage">Thank you for upgrading to premium.</p>
+            <div class="success-actions">
+                <button onclick="goToDashboard()" class="btn btn-primary">Go to Dashboard</button>
+                <button onclick="goToStore()" class="btn btn-secondary">Back to Store</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getQueryParam(name) {
+            const params = new URLSearchParams(window.location.search);
+            return params.get(name);
+        }
+
+        function goToDashboard() {
+            window.location.href = 'index.html';
+        }
+
+        function goToStore() {
+            window.location.href = 'index.html#storeSection';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const status = getQueryParam('status');
+            const plan = getQueryParam('plan');
+            const messageElement = document.getElementById('successMessage');
+
+            if (status === 'success') {
+                const planLabel = plan ? plan.toUpperCase() : 'PREMIUM';
+                messageElement.textContent = `Your ${planLabel} access is now active. Enjoy premium games and features!`;
+            } else {
+                messageElement.textContent = 'Your payment is complete. Return to the dashboard to continue.';
+            }
+        });
+    </script>
+</body>
+</html>

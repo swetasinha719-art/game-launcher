@@ -1,64 +1,292 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Game Launcher</title>
-<link rel="stylesheet" href="static/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 GameLauncherPro - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
-<body>
+<body class="dark">
 
-<h1>🎮 Neon Launcher</h1>
-
-<button onclick="logout()">Logout</button>
-<button onclick="toggleMaintenance()">Maintenance Mode</button>
-
-<div id="games"></div>
-
-<div id="gamePopup" class="game-popup">
-    <div class="popup-content">
-        <span onclick="closeGame()" class="close">&times;</span>
-        <iframe id="gameFrame" width="100%" height="500"></iframe>
+    <!-- 🔥 Enhanced Top Navigation -->
+    <div class="topbar">
+        <div class="nav-left">
+            <h2>🎮 GameLauncherPro</h2>
+            <div class="user-info">
+                <span id="userDisplay">Loading...</span>
+                <span id="roleBadge" class="role-badge">FREE</span>
+            </div>
+        </div>
+        <div class="nav-right">
+            <button onclick="showSection('dashboard')" class="nav-btn active" id="dashboardBtn">🏠 Dashboard</button>
+            <button onclick="showSection('store')" class="nav-btn" id="storeBtn">🛒 Store</button>
+            <button onclick="showSection('lobby')" class="nav-btn" id="lobbyBtn">👥 Multiplayer</button>
+            <button onclick="showSection('library')" class="nav-btn" id="libraryBtn">📚 Library</button>
+            <button onclick="logout()" class="logout-btn">🚪 Logout</button>
+        </div>
     </div>
-</div>
 
-<script src="static/script.js"></script>
-<script>
-let role = localStorage.getItem("role") || "free";
-fetchGames();
+    <!-- 🔍 Enhanced Search -->
+    <div class="search-container">
+        <div class="search-box">
+            <input id="search" placeholder="🔍 Search games, players, lobbies..." onkeyup="filterContent()">
+            <button onclick="clearSearch()" class="clear-search">✖</button>
+        </div>
+        <div class="search-filters">
+            <button onclick="setFilter('all')" class="filter-btn active" data-filter="all">All</button>
+            <button onclick="setFilter('games')" class="filter-btn" data-filter="games">Games</button>
+            <button onclick="setFilter('lobbies')" class="filter-btn" data-filter="lobbies">Lobbies</button>
+            <button onclick="setFilter('players')" class="filter-btn" data-filter="players">Players</button>
+        </div>
+    </div>
 
-function fetchGames(){
-    fetch(`/games?role=${role}`)
-    .then(res=>res.json())
-    .then(data=>{
-        let html="";
-        data.forEach(g=>{
-            html+=`<div class="game-card">
-                    <img src="${g.img}" width="100%">
-                    <h3>${g.name}</h3>
-                    <button onclick="openGame('${g.url}')">Play</button>
-                   </div>`;
-        });
-        document.getElementById("games").innerHTML = html;
-    });
-}
+    <!-- 📢 Enhanced Announcements -->
+    <div class="announcement-bar">
+        <div class="announcement-header">
+            <h3>📢 Live Updates</h3>
+            <div class="announcement-controls">
+                <span id="onlineCount" class="online-count">🔴 0 online</span>
+                <button onclick="toggleAnnouncements()" class="announcement-toggle">📌</button>
+            </div>
+        </div>
+        <ul id="notes" class="announcement-list">
+            <li>🔥 AAA Dark Theme Active</li>
+            <li>⚡ WebSocket Multiplayer Connected</li>
+            <li>☁ JWT Authentication Enabled</li>
+            <li>🛒 Premium Store Live</li>
+            <li>👥 Real-time Lobby Updates</li>
+        </ul>
+    </div>
 
-function openGame(url){
-    document.getElementById("gamePopup").style.display="block";
-    document.getElementById("gameFrame").src=url;
-}
-function closeGame(){
-    document.getElementById("gamePopup").style.display="none";
-    document.getElementById("gameFrame").src="";
-}
+    <!-- 🏠 Dashboard Section -->
+    <div id="dashboardSection" class="section active">
+        <!-- 📊 Enhanced Dashboard Panels -->
+        <div class="panel-row">
+            <div class="panel" id="recentPanel">
+                <div class="panel-header">
+                    <h3>🕒 Recent Games</h3>
+                    <button onclick="clearRecent()" class="panel-action">🗑️</button>
+                </div>
+                <div id="recentContent" class="panel-content"></div>
+            </div>
 
-function logout(){
-    localStorage.removeItem("role");
-    window.location.href="login.html";
-}
+            <div class="panel" id="statsPanel">
+                <div class="panel-header">
+                    <h3>📊 Your Stats</h3>
+                    <button onclick="refreshStats()" class="panel-action">🔄</button>
+                </div>
+                <div id="statsContent" class="panel-content"></div>
+            </div>
 
-function toggleMaintenance(){
-    fetch("/maintenance", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({status:true})});
-}
-</script>
+            <div class="panel" id="favoritesPanel">
+                <div class="panel-header">
+                    <h3>⭐ Favorites</h3>
+                    <button onclick="clearFavorites()" class="panel-action">🗑️</button>
+                </div>
+                <div id="favoritesContent" class="panel-content"></div>
+            </div>
+        </div>
 
+        <!-- 🎮 Games Grid -->
+        <div class="games-section">
+            <div class="section-header">
+                <h3>🎮 Game Library</h3>
+                <div class="games-controls">
+                    <select id="sortSelect" onchange="sortGames()">
+                        <option value="name">Sort by Name</option>
+                        <option value="recent">Recently Played</option>
+                        <option value="popular">Most Popular</option>
+                    </select>
+                </div>
+            </div>
+            <div id="gamesGrid" class="games-grid"></div>
+        </div>
+    </div>
+
+    <!-- 🛒 Premium Store Section -->
+    <div id="storeSection" class="section">
+        <div class="store-header">
+            <h2>🛒 Premium Store</h2>
+            <div class="store-balance">
+                <span id="currentPlan">Current Plan: FREE</span>
+                <button onclick="upgradePlan()" class="upgrade-btn">💎 Upgrade Now</button>
+            </div>
+        </div>
+
+        <div class="store-categories">
+            <button onclick="filterStore('all')" class="category-btn active" data-category="all">All Items</button>
+            <button onclick="filterStore('games')" class="category-btn" data-category="games">Premium Games</button>
+            <button onclick="filterStore('subscriptions')" class="category-btn" data-category="subscriptions">Subscriptions</button>
+            <button onclick="filterStore('cosmetics')" class="category-btn" data-category="cosmetics">Cosmetics</button>
+        </div>
+
+        <div id="storeGrid" class="store-grid">
+            <!-- Store items will be loaded here -->
+        </div>
+
+        <div class="purchase-history">
+            <h3>📋 Purchase History</h3>
+            <div id="purchaseHistory" class="history-list"></div>
+        </div>
+    </div>
+
+    <!-- 👥 Multiplayer Lobby Section -->
+    <div id="lobbySection" class="section">
+        <div class="lobby-header">
+            <h2>👥 Multiplayer Lobbies</h2>
+            <div class="lobby-controls">
+                <button onclick="createLobby()" class="create-lobby-btn">🎯 Create Lobby</button>
+                <button onclick="refreshLobbies()" class="refresh-btn">🔄 Refresh</button>
+            </div>
+        </div>
+
+        <div class="lobby-filters">
+            <div class="filter-group">
+                <label>Game Mode:</label>
+                <select id="gameModeFilter" onchange="filterLobbies()">
+                    <option value="all">All Modes</option>
+                    <option value="casual">Casual</option>
+                    <option value="ranked">Ranked</option>
+                    <option value="tournament">Tournament</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Privacy:</label>
+                <select id="privacyFilter" onchange="filterLobbies()">
+                    <option value="all">All Lobbies</option>
+                    <option value="public">Public</option>
+                    <option value="private">Private</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Players:</label>
+                <select id="playerFilter" onchange="filterLobbies()">
+                    <option value="all">Any Size</option>
+                    <option value="2">2 Players</option>
+                    <option value="4">4 Players</option>
+                </select>
+            </div>
+        </div>
+
+        <div id="lobbiesGrid" class="lobbies-grid">
+            <!-- Lobbies will be loaded here -->
+        </div>
+
+        <!-- Current Lobby Panel -->
+        <div id="currentLobbyPanel" class="current-lobby" style="display: none;">
+            <div class="lobby-info">
+                <h3 id="currentLobbyName">Current Lobby</h3>
+                <div class="lobby-details">
+                    <span id="lobbyCode">Code: ABC123</span>
+                    <span id="lobbyPlayers">Players: 1/4</span>
+                    <span id="lobbyMode">Mode: Casual</span>
+                </div>
+            </div>
+            <div class="lobby-chat">
+                <div id="chatMessages" class="chat-messages"></div>
+                <div class="chat-input">
+                    <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="handleChatKeypress(event)">
+                    <button onclick="sendChatMessage()">📤</button>
+                </div>
+            </div>
+            <div class="lobby-actions">
+                <button onclick="inviteFriend()" class="invite-btn">👥 Invite Friend</button>
+                <button onclick="leaveLobby()" class="leave-btn">🚪 Leave Lobby</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 📚 Library Section -->
+    <div id="librarySection" class="section">
+        <div class="library-header">
+            <h2>📚 Your Game Library</h2>
+            <div class="library-stats">
+                <span id="ownedGames">0 games owned</span>
+                <span id="totalPlaytime">0h played</span>
+            </div>
+        </div>
+
+        <div class="library-filters">
+            <button onclick="filterLibrary('all')" class="lib-filter-btn active">All Games</button>
+            <button onclick="filterLibrary('owned')" class="lib-filter-btn">Owned</button>
+            <button onclick="filterLibrary('installed')" class="lib-filter-btn">Installed</button>
+            <button onclick="filterLibrary('recent')" class="lib-filter-btn">Recently Played</button>
+        </div>
+
+        <div id="libraryGrid" class="library-grid">
+            <!-- Library items will be loaded here -->
+        </div>
+    </div>
+
+    <!-- 🎮 Game Popup (Enhanced) -->
+    <div id="gamePopup" class="popup hidden">
+        <div class="popup-header">
+            <div class="popup-title">
+                <h3 id="popupGameTitle">Game Title</h3>
+                <div class="game-meta">
+                    <span id="gameCategory">Category</span>
+                    <span id="gameRating">⭐ 4.5</span>
+                </div>
+            </div>
+            <div class="popup-controls">
+                <button class="control-btn" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+                <button class="control-btn" onclick="shareGame()" title="Share">📤</button>
+                <button class="control-btn close-btn" onclick="closePopup()" title="Close">✖</button>
+            </div>
+        </div>
+        <iframe id="gameFrame" allowfullscreen></iframe>
+    </div>
+
+    <!-- 💬 Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 🎯 Create Lobby Modal -->
+    <div id="createLobbyModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎯 Create New Lobby</h3>
+                <button onclick="closeModal('createLobbyModal')" class="close-modal">✖</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Lobby Name:</label>
+                    <input type="text" id="lobbyName" placeholder="Enter lobby name" maxlength="50">
+                </div>
+                <div class="form-group">
+                    <label>Game Mode:</label>
+                    <select id="lobbyGameMode">
+                        <option value="casual">Casual</option>
+                        <option value="ranked">Ranked</option>
+                        <option value="tournament">Tournament</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Max Players:</label>
+                    <select id="lobbyMaxPlayers">
+                        <option value="2">2 Players</option>
+                        <option value="4">4 Players</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="lobbyPrivate">
+                        Private Lobby (requires password)
+                    </label>
+                </div>
+                <div class="form-group" id="passwordGroup" style="display: none;">
+                    <label>Password:</label>
+                    <input type="password" id="lobbyPassword" placeholder="Enter password">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button onclick="closeModal('createLobbyModal')" class="cancel-btn">Cancel</button>
+                <button onclick="submitCreateLobby()" class="create-btn">🎯 Create Lobby</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>

@@ -1,47 +1,16 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Free Games</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<h1>🎮 Free Games</h1>
-
-<input type="text" placeholder="Search Free Games..." id="search" onkeyup="searchGame()">
-
-<div id="games"></div>
-
-<script src="script.js"></script>
+<div id="stats">
+    Total Games: <span id="totalGames"></span> |
+    Users Online: <span id="onlineUsers"></span> |
+    Uptime: <span id="uptime"></span>h
+</div>
 <script>
-let allGames = [
-    {name:"Snake", path:"https://www.crazygames.com/embed/snake", img:"https://img.crazygames.com/snake.png"},
-    {name:"Subway Surfers", path:"https://www.crazygames.com/embed/subway-surfers", img:"https://img.poki.com/subway.png"},
-    {name:"Bubble Shooter", path:"https://www.crazygames.com/embed/bubble-shooter", img:"https://img.crazygames.com/bubble.png"},
-];
-
-function showGames(list){
-    let html = "";
-    list.forEach(g=>{
-        html += `<div class="game">
-                    <img src="${g.img}" width="100%">
-                    <h3>${g.name}</h3>
-                    <button onclick="play('${g.path}')">Play</button>
-                 </div>`;
-    });
-    document.getElementById("games").innerHTML = html;
+function updateStats(){
+    fetch('/stats').then(r=>r.json()).then(d=>{
+        document.getElementById('totalGames').innerText=d.total_games
+        document.getElementById('onlineUsers').innerText=d.online_users
+        document.getElementById('uptime').innerText=d.uptime_hours
+    })
 }
-
-function play(url){
-    window.open(url,"_blank");
-}
-
-function searchGame(){
-    const q = document.getElementById("search").value.toLowerCase();
-    const filtered = allGames.filter(g => g.name.toLowerCase().includes(q));
-    showGames(filtered);
-}
-
-showGames(allGames);
+setInterval(updateStats,5000)
+updateStats()
 </script>
-</body>
-</html>

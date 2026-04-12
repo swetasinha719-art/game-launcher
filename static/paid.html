@@ -1,51 +1,793 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Paid Games</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 GameLauncher Pro - Premium Games</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
 </head>
-<body>
-<h1>💰 Paid Games</h1>
+<body class="paid-games-page">
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="particle particle-1"></div>
+        <div class="particle particle-2"></div>
+        <div class="particle particle-3"></div>
+        <div class="floating-shapes">
+            <div class="shape shape-1">💎</div>
+            <div class="shape shape-2">🏆</div>
+            <div class="shape shape-3">⚡</div>
+        </div>
+    </div>
 
-<input type="text" placeholder="Search Paid Games..." id="search" onkeyup="searchGame()">
+    <!-- Header -->
+    <header class="page-header">
+        <div class="header-content">
+            <div class="logo-section">
+                <span class="logo-icon">💎</span>
+                <h1>Premium Games</h1>
+                <p>Access your premium PC game collection</p>
+            </div>
+            <div class="header-actions">
+                <div class="user-status">
+                    <span class="status-badge status-paid">PAID MEMBER</span>
+                    <span class="subscription-info">Renews: Dec 15, 2024</span>
+                </div>
+                <button class="btn-secondary" onclick="window.location.href='index.html'">
+                    <span class="btn-icon">🏠</span>
+                    Back to Home
+                </button>
+            </div>
+        </div>
+    </header>
 
-<div id="games"></div>
+    <!-- Quick Stats -->
+    <section class="stats-bar">
+        <div class="stat-item">
+            <span class="stat-icon">🎮</span>
+            <span class="stat-value" id="installedGames">0</span>
+            <span class="stat-label">Installed</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-icon">💾</span>
+            <span class="stat-value" id="totalSize">0 GB</span>
+            <span class="stat-label">Total Size</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-icon">⏱️</span>
+            <span class="stat-value" id="playTime">0h</span>
+            <span class="stat-label">Play Time</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-icon">🏆</span>
+            <span class="stat-value" id="achievements">0</span>
+            <span class="stat-label">Achievements</span>
+        </div>
+    </section>
 
-<script src="script.js"></script>
-<script>
-// Paid games – local exe or PC games
-let allGames = [
-    {name:"Minecraft", path:"C:\\Program Files\\Minecraft\\Minecraft.exe", img:"https://via.placeholder.com/200"},
-    {name:"Fortnite", path:"C:\\Program Files\\Fortnite\\FortniteLauncher.exe", img:"https://via.placeholder.com/200"},
-];
+    <!-- Search and Filters -->
+    <section class="search-section">
+        <div class="search-container">
+            <div class="search-input-wrapper">
+                <span class="search-icon">🔍</span>
+                <input
+                    type="text"
+                    id="gameSearch"
+                    placeholder="Search your games..."
+                    onkeyup="filterGames()"
+                    autocomplete="off"
+                >
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterByStatus('all')">All Games</button>
+                <button class="filter-btn" onclick="filterByStatus('installed')">Installed</button>
+                <button class="filter-btn" onclick="filterByStatus('not-installed')">Not Installed</button>
+                <button class="filter-btn" onclick="filterByStatus('recent')">Recently Played</button>
+            </div>
+            <div class="view-buttons">
+                <button class="view-btn active" onclick="setView('grid')" title="Grid View">
+                    <span class="view-icon">⊞</span>
+                </button>
+                <button class="view-btn" onclick="setView('list')" title="List View">
+                    <span class="view-icon">☰</span>
+                </button>
+            </div>
+        </div>
+    </section>
 
-function showGames(list){
-    let html = "";
-    list.forEach(g=>{
-        html += `<div class="game">
-                    <img src="${g.img}" width="100%">
-                    <h3>${g.name}</h3>
-                    <button onclick="play('${g.path}')">Play</button>
-                 </div>`;
-    });
-    document.getElementById("games").innerHTML = html;
-}
+    <!-- Games Container -->
+    <main class="games-container" id="gamesContainer">
+        <!-- Games will be loaded here -->
+    </main>
 
-function play(path){
-    fetch('http://127.0.0.1:5000/launch',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({path})
-    });
-}
+    <!-- Game Launch Modal -->
+    <div id="launchModal" class="modal">
+        <div class="modal-content launch-modal-content">
+            <div class="modal-header">
+                <h3 id="launchGameTitle">Launching Game</h3>
+                <button onclick="closeLaunchModal()" class="modal-close">✖</button>
+            </div>
+            <div class="modal-body">
+                <div class="launch-progress">
+                    <div class="game-icon-large">
+                        <img id="launchGameIcon" src="" alt="Game Icon">
+                    </div>
+                    <div class="launch-info">
+                        <h4 id="launchGameName">Game Name</h4>
+                        <p id="launchStatus">Preparing to launch...</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="launchProgress"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="launch-actions">
+                    <button class="btn-secondary" onclick="closeLaunchModal()">Cancel</button>
+                    <button class="btn-primary" id="launchBtn" onclick="confirmLaunch()" disabled>
+                        <span class="btn-text">Launch Game</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-function searchGame(){
-    const q = document.getElementById("search").value.toLowerCase();
-    const filtered = allGames.filter(g => g.name.toLowerCase().includes(q));
-    showGames(filtered);
-}
+    <!-- Game Details Modal -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content details-modal-content">
+            <div class="modal-header">
+                <h3 id="detailsGameTitle">Game Details</h3>
+                <button onclick="closeDetailsModal()" class="modal-close">✖</button>
+            </div>
+            <div class="modal-body">
+                <div class="game-details-layout">
+                    <div class="game-screenshots">
+                        <img id="detailsGameImage" src="" alt="Game Screenshot">
+                        <div class="screenshot-thumbs" id="screenshotThumbs">
+                            <!-- Thumbnails will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="game-info-panel">
+                        <div class="game-description">
+                            <h4>About This Game</h4>
+                            <p id="detailsGameDescription">Game description will appear here.</p>
+                        </div>
+                        <div class="game-specs">
+                            <h4>System Requirements</h4>
+                            <div class="specs-list" id="gameSpecs">
+                                <!-- Specs will be loaded here -->
+                            </div>
+                        </div>
+                        <div class="game-actions">
+                            <button class="btn-primary large" id="detailsLaunchBtn" onclick="launchGame()">
+                                <span class="btn-text">🎮 Launch Game</span>
+                            </button>
+                            <button class="btn-secondary" onclick="addToWishlist()">
+                                <span class="btn-text">❤️ Add to Wishlist</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-showGames(allGames);
-</script>
+    <!-- Install Modal -->
+    <div id="installModal" class="modal">
+        <div class="modal-content install-modal-content">
+            <div class="modal-header">
+                <h3>Install Game</h3>
+                <button onclick="closeInstallModal()" class="modal-close">✖</button>
+            </div>
+            <div class="modal-body">
+                <div class="install-progress">
+                    <div class="install-icon">📥</div>
+                    <div class="install-info">
+                        <h4 id="installGameName">Installing Game</h4>
+                        <p id="installStatus">Downloading game files...</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="installProgress"></div>
+                        </div>
+                        <div class="install-details">
+                            <span id="downloadSpeed">0 MB/s</span>
+                            <span id="timeRemaining">Calculating...</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="install-actions">
+                    <button class="btn-secondary" onclick="pauseInstall()">Pause</button>
+                    <button class="btn-danger" onclick="cancelInstall()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Context Menu -->
+    <div id="contextMenu" class="context-menu" style="display: none;">
+        <div class="context-item" onclick="launchGame()">Launch Game</div>
+        <div class="context-item" onclick="showGameDetails()">View Details</div>
+        <div class="context-item" onclick="addToFavorites()">Add to Favorites</div>
+        <div class="context-item" onclick="createShortcut()">Create Desktop Shortcut</div>
+        <div class="context-separator"></div>
+        <div class="context-item" onclick="uninstallGame()">Uninstall Game</div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Paid Games Manager Class
+        class PaidGamesManager {
+            constructor() {
+                this.allGames = [];
+                this.filteredGames = [];
+                this.currentFilter = 'all';
+                this.currentView = 'grid';
+                this.currentGame = null;
+                this.launchProgress = 0;
+                this.installProgress = 0;
+                this.init();
+            }
+
+            async init() {
+                this.showLoading();
+                await this.checkAuth();
+                await this.loadGames();
+                this.setupEventListeners();
+                this.setupContextMenu();
+                this.hideLoading();
+                this.updateStats();
+            }
+
+            async checkAuth() {
+                const token = localStorage.getItem('access_token');
+                const role = localStorage.getItem('role');
+
+                if (!token) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                if (role !== 'paid' && role !== 'ultra' && role !== 'admin') {
+                    this.showToast('Premium access required', 'error');
+                    window.location.href = 'index.html';
+                    return;
+                }
+            }
+
+            async loadGames() {
+                try {
+                    const response = await fetch('/api/games/paid', {
+                        headers: {
+                            'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                        }
+                    });
+
+                    if (response.ok) {
+                        this.allGames = await response.json();
+                    } else {
+                        // Fallback to static data
+                        this.allGames = [
+                            {
+                                id: 1,
+                                name: "Cyberpunk 2077",
+                                description: "An open-world, action-adventure RPG set in the dark future of Night City.",
+                                developer: "CD Projekt Red",
+                                genre: "RPG",
+                                size: "70 GB",
+                                image: "https://via.placeholder.com/400x225/4f46e5/ffffff?text=Cyberpunk+2077",
+                                screenshots: [
+                                    "https://via.placeholder.com/800x450/4f46e5/ffffff?text=Screenshot+1",
+                                    "https://via.placeholder.com/800x450/4f46e5/ffffff?text=Screenshot+2"
+                                ],
+                                executable: "C:\\Program Files\\Cyberpunk 2077\\bin\\x64\\Cyberpunk2077.exe",
+                                installed: true,
+                                lastPlayed: "2024-01-15",
+                                playTime: 45,
+                                achievements: 12,
+                                rating: 4.8,
+                                systemReqs: {
+                                    minimum: {
+                                        os: "Windows 10",
+                                        processor: "Intel Core i5-3570K",
+                                        memory: "8 GB RAM",
+                                        graphics: "NVIDIA GeForce GTX 780",
+                                        storage: "70 GB"
+                                    }
+                                }
+                            },
+                            {
+                                id: 2,
+                                name: "The Witcher 3",
+                                description: "An open-world RPG with deep storytelling and monster hunting.",
+                                developer: "CD Projekt Red",
+                                genre: "RPG",
+                                size: "50 GB",
+                                image: "https://via.placeholder.com/400x225/059669/ffffff?text=The+Witcher+3",
+                                screenshots: [
+                                    "https://via.placeholder.com/800x450/059669/ffffff?text=Screenshot+1",
+                                    "https://via.placeholder.com/800x450/059669/ffffff?text=Screenshot+2"
+                                ],
+                                executable: "C:\\Program Files\\The Witcher 3\\bin\\x64\\witcher3.exe",
+                                installed: true,
+                                lastPlayed: "2024-01-10",
+                                playTime: 120,
+                                achievements: 35,
+                                rating: 4.9,
+                                systemReqs: {
+                                    minimum: {
+                                        os: "Windows 7",
+                                        processor: "Intel Core i5-2500K",
+                                        memory: "6 GB RAM",
+                                        graphics: "NVIDIA GeForce GTX 660",
+                                        storage: "35 GB"
+                                    }
+                                }
+                            },
+                            {
+                                id: 3,
+                                name: "Hogwarts Legacy",
+                                description: "An immersive, open-world action RPG set in the world of Harry Potter.",
+                                developer: "Avalanche Software",
+                                genre: "Action RPG",
+                                size: "85 GB",
+                                image: "https://via.placeholder.com/400x225/7c3aed/ffffff?text=Hogwarts+Legacy",
+                                screenshots: [
+                                    "https://via.placeholder.com/800x450/7c3aed/ffffff?text=Screenshot+1"
+                                ],
+                                executable: "C:\\Program Files\\Hogwarts Legacy\\HogwartsLegacy.exe",
+                                installed: false,
+                                rating: 4.6,
+                                systemReqs: {
+                                    minimum: {
+                                        os: "Windows 10",
+                                        processor: "Intel Core i5-6600",
+                                        memory: "16 GB RAM",
+                                        graphics: "NVIDIA GeForce GTX 960",
+                                        storage: "85 GB"
+                                    }
+                                }
+                            }
+                        ];
+                    }
+
+                    this.filteredGames = [...this.allGames];
+                    this.renderGames();
+
+                } catch (error) {
+                    console.error('Error loading games:', error);
+                    this.showToast('Error loading games', 'error');
+                }
+            }
+
+            renderGames() {
+                const container = document.getElementById('gamesContainer');
+                container.className = `games-container ${this.currentView}-view`;
+
+                container.innerHTML = '';
+
+                this.filteredGames.forEach(game => {
+                    const gameCard = this.createGameCard(game);
+                    container.appendChild(gameCard);
+                });
+            }
+
+            createGameCard(game) {
+                const card = document.createElement('div');
+                card.className = `game-card ${this.currentView}-item`;
+                card.onclick = (e) => this.handleGameClick(e, game);
+                card.oncontextmenu = (e) => this.showContextMenu(e, game);
+
+                if (this.currentView === 'grid') {
+                    card.innerHTML = `
+                        <div class="game-image">
+                            <img src="${game.image}" alt="${game.name}" loading="lazy">
+                            <div class="game-status">
+                                ${game.installed ? '<span class="status-installed">✓ Installed</span>' : '<span class="status-not-installed">Not Installed</span>'}
+                            </div>
+                            <div class="game-overlay">
+                                <div class="game-actions">
+                                    ${game.installed ?
+                                        '<button class="action-btn launch-btn" onclick="event.stopPropagation(); paidGamesManager.launchGameFromCard(' + game.id + ')">▶ Launch</button>' :
+                                        '<button class="action-btn install-btn" onclick="event.stopPropagation(); paidGamesManager.installGame(' + game.id + ')">📥 Install</button>'
+                                    }
+                                    <button class="action-btn details-btn" onclick="event.stopPropagation(); paidGamesManager.showGameDetails(${game.id})">ℹ️ Details</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="game-info">
+                            <h3 class="game-title">${game.name}</h3>
+                            <p class="game-developer">${game.developer}</p>
+                            <div class="game-meta">
+                                <span class="genre">${game.genre}</span>
+                                <span class="size">${game.size}</span>
+                                ${game.rating ? `<div class="rating">⭐ ${game.rating}</div>` : ''}
+                            </div>
+                            ${game.lastPlayed ? `<p class="last-played">Last played: ${new Date(game.lastPlayed).toLocaleDateString()}</p>` : ''}
+                        </div>
+                    `;
+                } else {
+                    // List view
+                    card.innerHTML = `
+                        <div class="list-game-image">
+                            <img src="${game.image}" alt="${game.name}" loading="lazy">
+                        </div>
+                        <div class="list-game-info">
+                            <div class="list-game-header">
+                                <h3 class="game-title">${game.name}</h3>
+                                <div class="game-status">
+                                    ${game.installed ? '<span class="status-installed">✓ Installed</span>' : '<span class="status-not-installed">Not Installed</span>'}
+                                </div>
+                            </div>
+                            <p class="game-developer">${game.developer}</p>
+                            <div class="list-game-meta">
+                                <span class="genre">${game.genre}</span>
+                                <span class="size">${game.size}</span>
+                                ${game.rating ? `<span class="rating">⭐ ${game.rating}</span>` : ''}
+                                ${game.lastPlayed ? `<span class="last-played">Last played: ${new Date(game.lastPlayed).toLocaleDateString()}</span>` : ''}
+                            </div>
+                        </div>
+                        <div class="list-game-actions">
+                            ${game.installed ?
+                                '<button class="action-btn launch-btn" onclick="event.stopPropagation(); paidGamesManager.launchGameFromCard(' + game.id + ')">▶ Launch</button>' :
+                                '<button class="action-btn install-btn" onclick="event.stopPropagation(); paidGamesManager.installGame(' + game.id + ')">📥 Install</button>'
+                            }
+                            <button class="action-btn details-btn" onclick="event.stopPropagation(); paidGamesManager.showGameDetails(${game.id})">ℹ️ Details</button>
+                        </div>
+                    `;
+                }
+
+                return card;
+            }
+
+            handleGameClick(event, game) {
+                if (event.target.closest('.action-btn')) return;
+                this.showGameDetails(game.id);
+            }
+
+            showContextMenu(event, game) {
+                event.preventDefault();
+                this.currentGame = game;
+
+                const menu = document.getElementById('contextMenu');
+                menu.style.display = 'block';
+                menu.style.left = event.pageX + 'px';
+                menu.style.top = event.pageY + 'px';
+            }
+
+            setupContextMenu() {
+                document.addEventListener('click', () => {
+                    document.getElementById('contextMenu').style.display = 'none';
+                });
+            }
+
+            async launchGameFromCard(gameId) {
+                const game = this.allGames.find(g => g.id === gameId);
+                if (game) {
+                    await this.launchGame(game);
+                }
+            }
+
+            async launchGame(game = this.currentGame) {
+                if (!game || !game.installed) return;
+
+                this.showLaunchModal(game);
+
+                try {
+                    const response = await fetch('/api/launch', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                        },
+                        body: JSON.stringify({
+                            gameId: game.id,
+                            executable: game.executable
+                        })
+                    });
+
+                    if (response.ok) {
+                        this.simulateLaunchProgress();
+                        this.showToast(`Launching ${game.name}...`, 'success');
+                    } else {
+                        throw new Error('Launch failed');
+                    }
+                } catch (error) {
+                    console.error('Error launching game:', error);
+                    this.showToast('Failed to launch game', 'error');
+                    closeLaunchModal();
+                }
+            }
+
+            showLaunchModal(game) {
+                document.getElementById('launchGameTitle').textContent = `Launching ${game.name}`;
+                document.getElementById('launchGameIcon').src = game.image;
+                document.getElementById('launchGameName').textContent = game.name;
+                document.getElementById('launchModal').style.display = 'block';
+            }
+
+            simulateLaunchProgress() {
+                this.launchProgress = 0;
+                const progressBar = document.getElementById('launchProgress');
+                const status = document.getElementById('launchStatus');
+                const launchBtn = document.getElementById('launchBtn');
+
+                const interval = setInterval(() => {
+                    this.launchProgress += Math.random() * 15;
+                    if (this.launchProgress >= 100) {
+                        this.launchProgress = 100;
+                        status.textContent = 'Game launched successfully!';
+                        launchBtn.disabled = false;
+                        launchBtn.textContent = 'Playing';
+                        clearInterval(interval);
+                        setTimeout(() => closeLaunchModal(), 2000);
+                    }
+
+                    progressBar.style.width = this.launchProgress + '%';
+                    status.textContent = `Launching... ${Math.round(this.launchProgress)}%`;
+                }, 200);
+            }
+
+            showGameDetails(gameId) {
+                const game = this.allGames.find(g => g.id === gameId);
+                if (!game) return;
+
+                this.currentGame = game;
+
+                // Populate modal
+                document.getElementById('detailsGameTitle').textContent = game.name;
+                document.getElementById('detailsGameImage').src = game.image;
+                document.getElementById('detailsGameDescription').textContent = game.description;
+
+                // System requirements
+                const specsContainer = document.getElementById('gameSpecs');
+                if (game.systemReqs && game.systemReqs.minimum) {
+                    const reqs = game.systemReqs.minimum;
+                    specsContainer.innerHTML = `
+                        <div class="spec-item"><strong>OS:</strong> ${reqs.os}</div>
+                        <div class="spec-item"><strong>Processor:</strong> ${reqs.processor}</div>
+                        <div class="spec-item"><strong>Memory:</strong> ${reqs.memory}</div>
+                        <div class="spec-item"><strong>Graphics:</strong> ${reqs.graphics}</div>
+                        <div class="spec-item"><strong>Storage:</strong> ${reqs.storage}</div>
+                    `;
+                }
+
+                // Screenshots
+                const thumbsContainer = document.getElementById('screenshotThumbs');
+                thumbsContainer.innerHTML = '';
+                if (game.screenshots) {
+                    game.screenshots.forEach((screenshot, index) => {
+                        const thumb = document.createElement('img');
+                        thumb.src = screenshot;
+                        thumb.onclick = () => document.getElementById('detailsGameImage').src = screenshot;
+                        thumbsContainer.appendChild(thumb);
+                    });
+                }
+
+                document.getElementById('detailsModal').style.display = 'block';
+            }
+
+            installGame(gameId) {
+                const game = this.allGames.find(g => g.id === gameId);
+                if (!game) return;
+
+                this.showInstallModal(game);
+                this.simulateInstallProgress();
+            }
+
+            showInstallModal(game) {
+                document.getElementById('installGameName').textContent = `Installing ${game.name}`;
+                document.getElementById('installModal').style.display = 'block';
+            }
+
+            simulateInstallProgress() {
+                this.installProgress = 0;
+                const progressBar = document.getElementById('installProgress');
+                const status = document.getElementById('installStatus');
+                const speed = document.getElementById('downloadSpeed');
+
+                const interval = setInterval(() => {
+                    this.installProgress += Math.random() * 8;
+                    if (this.installProgress >= 100) {
+                        this.installProgress = 100;
+                        status.textContent = 'Installation completed!';
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            closeInstallModal();
+                            this.showToast('Game installed successfully!', 'success');
+                            this.loadGames(); // Refresh to show installed status
+                        }, 2000);
+                    }
+
+                    progressBar.style.width = this.installProgress + '%';
+                    status.textContent = `Downloading... ${Math.round(this.installProgress)}%`;
+                    speed.textContent = `${(Math.random() * 50 + 10).toFixed(1)} MB/s`;
+                }, 300);
+            }
+
+            filterGames() {
+                const searchQuery = document.getElementById('gameSearch').value.toLowerCase().trim();
+
+                this.filteredGames = this.allGames.filter(game => {
+                    const matchesSearch = game.name.toLowerCase().includes(searchQuery) ||
+                                        game.developer.toLowerCase().includes(searchQuery) ||
+                                        game.genre.toLowerCase().includes(searchQuery);
+
+                    let matchesFilter = true;
+                    switch (this.currentFilter) {
+                        case 'installed':
+                            matchesFilter = game.installed;
+                            break;
+                        case 'not-installed':
+                            matchesFilter = !game.installed;
+                            break;
+                        case 'recent':
+                            matchesFilter = game.lastPlayed && new Date(game.lastPlayed) > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+                            break;
+                    }
+
+                    return matchesSearch && matchesFilter;
+                });
+
+                this.renderGames();
+            }
+
+            filterByStatus(status) {
+                this.currentFilter = status;
+
+                // Update active filter button
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                event.target.classList.add('active');
+
+                this.filterGames();
+            }
+
+            setView(view) {
+                this.currentView = view;
+
+                // Update active view button
+                document.querySelectorAll('.view-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                event.target.classList.add('active');
+
+                this.renderGames();
+            }
+
+            updateStats() {
+                const installed = this.allGames.filter(g => g.installed).length;
+                const totalSize = this.allGames.reduce((sum, g) => {
+                    if (g.installed && g.size) {
+                        const sizeNum = parseFloat(g.size.replace(' GB', ''));
+                        return sum + (isNaN(sizeNum) ? 0 : sizeNum);
+                    }
+                    return sum;
+                }, 0);
+                const playTime = this.allGames.reduce((sum, g) => sum + (g.playTime || 0), 0);
+                const achievements = this.allGames.reduce((sum, g) => sum + (g.achievements || 0), 0);
+
+                document.getElementById('installedGames').textContent = installed;
+                document.getElementById('totalSize').textContent = totalSize.toFixed(1) + ' GB';
+                document.getElementById('playTime').textContent = Math.round(playTime) + 'h';
+                document.getElementById('achievements').textContent = achievements;
+            }
+
+            setupEventListeners() {
+                // Search input
+                document.getElementById('gameSearch').addEventListener('input', () => {
+                    this.filterGames();
+                });
+            }
+
+            showLoading() {
+                // Implement loading state
+            }
+
+            hideLoading() {
+                // Implement loading state
+            }
+
+            showToast(message, type = 'info') {
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                toast.innerHTML = `
+                    <span class="toast-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+                    <span class="toast-message">${message}</span>
+                    <button class="toast-close" onclick="this.parentElement.remove()">✖</button>
+                `;
+
+                document.getElementById('toastContainer').appendChild(toast);
+
+                setTimeout(() => {
+                    if (toast.parentElement) {
+                        toast.remove();
+                    }
+                }, 5000);
+            }
+        }
+
+        // Global functions
+        const paidGamesManager = new PaidGamesManager();
+
+        function closeLaunchModal() {
+            document.getElementById('launchModal').style.display = 'none';
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').style.display = 'none';
+        }
+
+        function closeInstallModal() {
+            document.getElementById('installModal').style.display = 'none';
+        }
+
+        function confirmLaunch() {
+            closeLaunchModal();
+        }
+
+        function pauseInstall() {
+            // Implement pause functionality
+        }
+
+        function cancelInstall() {
+            closeInstallModal();
+        }
+
+        function addToWishlist() {
+            paidGamesManager.showToast('Added to wishlist!', 'success');
+        }
+
+        function createShortcut() {
+            paidGamesManager.showToast('Desktop shortcut created!', 'success');
+        }
+
+        function uninstallGame() {
+            if (confirm('Are you sure you want to uninstall this game?')) {
+                paidGamesManager.showToast('Game uninstalled', 'success');
+                paidGamesManager.loadGames();
+            }
+        }
+
+        // Context menu functions
+        function launchGame() {
+            paidGamesManager.launchGame();
+            document.getElementById('contextMenu').style.display = 'none';
+        }
+
+        function showGameDetails() {
+            paidGamesManager.showGameDetails(paidGamesManager.currentGame.id);
+            document.getElementById('contextMenu').style.display = 'none';
+        }
+
+        function addToFavorites() {
+            paidGamesManager.showToast('Added to favorites!', 'success');
+            document.getElementById('contextMenu').style.display = 'none';
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = ['launchModal', 'detailsModal', 'installModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        };
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeLaunchModal();
+                closeDetailsModal();
+                closeInstallModal();
+            }
+            if (e.key === 'F5') {
+                e.preventDefault();
+                paidGamesManager.loadGames();
+            }
+        });
+    </script>
 </body>
 </html>

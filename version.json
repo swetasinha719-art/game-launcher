@@ -1,0 +1,9 @@
+{
+  "version": "2.1.0",
+  "download_url": "http://127.0.0.1:5000/updates/update.zip",
+  "checksum": "4d765a0d70a4b932de38fab73bda76d8be7399172ded7246aad2db220c6e2706",
+  "file_size": 159,
+  "changelog": "Bug fixes and performance improvements",
+  "force_update": false,
+  "min_version_required": "2.0.0"
+}

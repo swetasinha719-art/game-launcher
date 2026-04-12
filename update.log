@@ -1,0 +1,10 @@
+2026-04-11 22:21:50,419 - GameLauncherPro.Updater - INFO - __init__:70 - AutoUpdater initialized - Server: http://127.0.0.1:5000, Root: C:\game-launcher
+2026-04-11 22:21:50,419 - GameLauncherPro.Updater - INFO - check_for_updates:108 - Checking for updates...
+2026-04-11 22:21:50,420 - GameLauncherPro.Updater - INFO - check_for_updates:114 - Current version: 2.0.0
+2026-04-11 22:21:52,618 - GameLauncherPro.Updater - ERROR - check_for_updates:141 - Failed to check for updates: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+2026-04-11 22:22:27,206 - GameLauncherPro.Updater - INFO - __init__:70 - AutoUpdater initialized - Server: http://127.0.0.1:5000, Root: C:\game-launcher
+2026-04-11 22:22:27,233 - GameLauncherPro.Updater - ERROR - extract_update:260 - Failed to extract update: unsupported operand type(s) for /: 'NoneType' and 'str'
+2026-04-11 22:22:40,287 - GameLauncherPro.Updater - INFO - __init__:70 - AutoUpdater initialized - Server: http://127.0.0.1:5000, Root: C:\game-launcher
+2026-04-11 22:22:40,319 - GameLauncherPro.Updater - INFO - extract_update:247 - Created temp directory: C:\Users\anjan\AppData\Local\Temp\glp_update_46bbl6d6
+2026-04-11 22:22:40,320 - GameLauncherPro.Updater - INFO - extract_update:252 - Extracting update to: C:\Users\anjan\AppData\Local\Temp\glp_update_46bbl6d6\extracted
+2026-04-11 22:22:40,326 - GameLauncherPro.Updater - INFO - extract_update:261 - Update extracted successfully
